@@ -44,12 +44,17 @@ export async function authenticateUser(email: string, password: string) {
 
   const authenticatedUser: AuthenticatedUser = {
     id: user.id,
+    name: user.name,
     email: user.email,
   };
-  const token = jwt.sign({ email: authenticatedUser.email }, config.jwtSecret, {
-    subject: authenticatedUser.id,
-    expiresIn: '1d',
-  });
+  const token = jwt.sign(
+    { name: authenticatedUser.name, email: authenticatedUser.email },
+    config.jwtSecret,
+    {
+      subject: authenticatedUser.id,
+      expiresIn: '1d',
+    },
+  );
 
   return { user: authenticatedUser, token };
 }

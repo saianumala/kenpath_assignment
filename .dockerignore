@@ -3,6 +3,7 @@
 node_modules
 **/node_modules
 **/dist
+api/src/generated/prisma
 coverage
 **/.env*
 **/*.tsbuildinfo

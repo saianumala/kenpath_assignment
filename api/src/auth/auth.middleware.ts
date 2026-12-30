@@ -14,6 +14,7 @@ export const requireAuth: RequestHandler = (req, res, next) => {
     if (
       typeof payload !== 'object' ||
       typeof payload.sub !== 'string' ||
+      typeof payload.name !== 'string' ||
       typeof payload.email !== 'string'
     ) {
       res
@@ -22,7 +23,11 @@ export const requireAuth: RequestHandler = (req, res, next) => {
       return;
     }
 
-    req.user = { id: payload.sub, email: payload.email };
+    req.user = {
+      id: payload.sub,
+      name: payload.name,
+      email: payload.email,
+    };
     next();
   } catch {
     res.status(401).json({ error: 'Invalid or expired authentication token' });

@@ -15,6 +15,7 @@ COPY frontend/package.json frontend/package.json
 RUN npm ci
 
 COPY . .
+RUN DATABASE_URL=postgresql://postgres:password@localhost:5432/kenpath_assignment npm run db:generate --workspace=@org/api
 RUN npx nx run-many -t build --projects=@org/api,frontend
 
 FROM node:22-bookworm-slim AS api

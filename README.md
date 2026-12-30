@@ -67,3 +67,19 @@ Run the backend validation tests and frontend component tests independently:
 npm run test:api
 npm run test:frontend
 ```
+
+## Notes
+
+### Assumptions
+
+- All dates are treated as UTC calendar dates to avoid timezone inconsistencies.
+- A user can record one glucose reading per time slot, with a maximum of four readings per day.
+- Monthly reports cover the previous calendar month, while month-to-date reports cover the selected month up to the selected date.
+- Redis caches reports for five minutes, with cache invalidation after reading changes.
+
+### Improvements with more time
+
+- Add integration tests using a real PostgreSQL and Redis instance.
+- Make report caching resilient to Redis downtime.
+- Support user-specific time zones.
+- Introduce stronger production security, including authentication rate limiting.
