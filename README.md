@@ -21,6 +21,8 @@ npx nx serve frontend
 
 The API listens on `http://localhost:3000/`. Authentication routes are under `/api/auth`; the frontend runs on the Vite development server.
 
+Reading and report dates use `YYYY-MM-DD` calendar dates. The API stores date-only values at UTC midnight and determines whether a date is in the future using the current UTC date.
+
 ## Build and typecheck
 
 ```sh

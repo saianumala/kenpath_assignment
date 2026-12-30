@@ -2,12 +2,15 @@ import express from 'express';
 import type { ErrorRequestHandler } from 'express';
 import cookieParser from 'cookie-parser';
 import authRoutes from './auth/auth.routes.ts';
+import { readingsRouter, reportsRouter } from './readings/readings.routes.ts';
 
 export const app = express();
 
 app.use(express.json({ limit: '10kb' }));
 app.use(cookieParser());
 app.use('/api/auth', authRoutes);
+app.use('/readings', readingsRouter);
+app.use('/reports', reportsRouter);
 
 app.use((req, res) => {
   res.status(404).json({ error: 'Route not found' });
