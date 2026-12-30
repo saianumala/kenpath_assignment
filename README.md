@@ -20,6 +20,22 @@ npm run db:seed --workspace=@org/api
 
 The seed password must be at least 8 characters and no more than 72 UTF-8 bytes. The seed command is safe to rerun: it updates the demo account and upserts its sample readings.
 
+## Run with Docker Compose
+
+Docker Compose starts PostgreSQL, Redis, the API, and the frontend. The frontend calls the API directly and the API allows the configured `CORS_ORIGIN` with credentials. Copy the API environment example and set `JWT_SECRET` to a private value of at least 32 characters:
+
+```sh
+cp api/.env.example api/.env
+```
+
+Then start the stack:
+
+```sh
+docker compose up --build
+```
+
+Open `http://localhost:4200`. The API is also available at `http://localhost:3000`. PostgreSQL and Redis data are stored in named volumes. The default PostgreSQL credentials are for local development; override `POSTGRES_USER`, `POSTGRES_PASSWORD`, and `POSTGRES_DB` in a root `.env` file for custom values. Host ports can also be changed there with `POSTGRES_HOST_PORT`, `API_HOST_PORT`, and `FRONTEND_HOST_PORT`. If changing the frontend port, set `CORS_ORIGIN` to its origin; if changing the API port, set `VITE_API_BASE_URL` to the API's browser-accessible URL and rebuild the frontend image.
+
 ## Run the projects
 
 ```sh

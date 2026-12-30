@@ -18,6 +18,7 @@ export const config = {
   databaseUrl: requiredEnv('DATABASE_URL'),
   redisUrl: requiredEnv('REDIS_URL'),
   jwtSecret: requiredEnv('JWT_SECRET'),
+  corsOrigin: process.env.CORS_ORIGIN ?? 'http://localhost:4200',
   isProduction: process.env.NODE_ENV === 'production',
 };
 
