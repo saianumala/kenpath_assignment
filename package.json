@@ -2,7 +2,10 @@
   "name": "kenpath-assignment",
   "version": "0.0.0",
   "license": "MIT",
-  "scripts": {},
+  "scripts": {
+    "test:api": "npm run test --workspace=@org/api",
+    "test:frontend": "npm run test --workspace=@org/frontend"
+  },
   "private": true,
   "devDependencies": {
     "@nx/js": "24.2.0",
@@ -13,17 +16,20 @@
     "@swc-node/register": "1.11.1",
     "@swc/core": "1.15.8",
     "@swc/helpers": "0.5.18",
+    "@testing-library/react": "^16.3.3",
     "@types/express": "^5.0.0",
     "@types/node": "^24.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^6.0.0",
     "jiti": "2.4.2",
+    "jsdom": "^31.3.0",
     "nx": "24.2.0",
     "prettier": "^3.8.1",
     "tslib": "^2.3.0",
     "typescript": "~6.0.3",
-    "vite": "^8.0.0"
+    "vite": "^8.0.0",
+    "vitest": "^5.1.2"
   },
   "workspaces": [
     "packages/*",

@@ -1,1 +1,509 @@
-/* Your styles goes here. */
+.authPage {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 2rem 1rem;
+  background:
+    radial-gradient(
+      circle at 12% 12%,
+      rgb(218 242 234 / 70%),
+      transparent 32rem
+    ),
+    #f6f8f6;
+}
+
+.authCard {
+  width: min(100%, 26rem);
+  padding: 2.5rem;
+  border: 1px solid #e3e9e5;
+  border-radius: 1.25rem;
+  background: #fff;
+  box-shadow: 0 1.25rem 3.5rem rgb(24 52 41 / 8%);
+}
+
+.brandMark {
+  width: 2.7rem;
+  height: 2.7rem;
+  display: grid;
+  place-items: center;
+  border-radius: 0.9rem;
+  background: #d9f1e7;
+  color: #17684d;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.authCard h1 {
+  margin: 0.35rem 0 0;
+  font-size: 2rem;
+  letter-spacing: -0.05em;
+}
+
+.eyebrow {
+  margin: 0;
+  color: #688176;
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+}
+
+.authCard .eyebrow {
+  margin-top: 1.75rem;
+}
+
+.muted {
+  color: #65756d;
+  line-height: 1.55;
+}
+
+.authTabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem;
+  margin: 1.75rem 0 1.5rem;
+  padding: 0.25rem;
+  border-radius: 0.75rem;
+  background: #f0f4f1;
+}
+
+.authTabs button {
+  padding: 0.65rem 0.4rem;
+  border: 0;
+  border-radius: 0.55rem;
+  background: transparent;
+  color: #52645b;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.authTabs .activeTab {
+  background: white;
+  color: #17684d;
+  box-shadow: 0 1px 3px rgb(22 48 36 / 12%);
+  font-weight: 700;
+}
+
+.form,
+.inlineForm {
+  display: grid;
+  gap: 1rem;
+}
+
+.form label,
+.inlineForm label,
+.datePicker {
+  display: grid;
+  gap: 0.45rem;
+  color: #33483d;
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+
+.form input,
+.inlineForm input,
+.datePicker input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid #cfdad3;
+  border-radius: 0.65rem;
+  background: #fff;
+  color: #20352b;
+  font: inherit;
+}
+
+.form input:focus,
+.inlineForm input:focus,
+.datePicker input:focus {
+  border-color: #318464;
+  outline: 3px solid rgb(49 132 100 / 15%);
+}
+
+.primaryButton,
+.secondaryButton,
+.deleteButton,
+.textButton {
+  min-height: 2.6rem;
+  padding: 0.6rem 0.95rem;
+  border-radius: 0.65rem;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.primaryButton {
+  border: 1px solid #17684d;
+  background: #17684d;
+  color: #fff;
+}
+
+.primaryButton:hover:not(:disabled) {
+  background: #10573f;
+}
+
+.secondaryButton {
+  border: 1px solid #cedbd3;
+  background: #fff;
+  color: #285d48;
+}
+
+.secondaryButton:hover:not(:disabled) {
+  background: #f2f8f4;
+}
+
+.deleteButton {
+  border: 1px solid #efd1cb;
+  background: #fff;
+  color: #a63d2b;
+}
+
+.textButton {
+  border: 0;
+  background: transparent;
+  color: #53665b;
+}
+
+.primaryButton:disabled,
+.secondaryButton:disabled,
+.deleteButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.error,
+.success {
+  margin: 0.75rem 0;
+  padding: 0.75rem 0.9rem;
+  border-radius: 0.65rem;
+  font-size: 0.9rem;
+}
+
+.error {
+  border: 1px solid #f0d1cb;
+  background: #fff5f2;
+  color: #9c3525;
+}
+
+.success {
+  border: 1px solid #cde7d8;
+  background: #f0faf4;
+  color: #206344;
+}
+
+.page {
+  min-height: 100vh;
+  background: #f7f9f7;
+}
+
+.topBar {
+  min-height: 4.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 5vw;
+  border-bottom: 1px solid #e5ebe7;
+  background: #fff;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: #234b39;
+  font-size: 1.15rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.brand .brandMark {
+  width: 2.2rem;
+  height: 2.2rem;
+  font-size: 1rem;
+}
+
+.userControls {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.welcome {
+  color: #50635a;
+  font-size: 0.9rem;
+}
+
+.content {
+  width: min(100% - 2rem, 72rem);
+  margin: 0 auto;
+  padding: 2.5rem 0 4rem;
+}
+
+.pageHeading,
+.sectionHeading,
+.reportHeader,
+.slotHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.pageHeading {
+  margin-bottom: 2rem;
+}
+
+.pageHeading h1 {
+  margin: 0.35rem 0;
+  color: #1d362b;
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+  letter-spacing: -0.05em;
+}
+
+.pageHeading .muted,
+.sectionHeading p {
+  margin: 0.25rem 0 0;
+}
+
+.datePicker {
+  min-width: 12rem;
+}
+
+.section {
+  margin-top: 2.5rem;
+}
+
+.sectionHeading {
+  margin-bottom: 1rem;
+}
+
+.sectionHeading h2 {
+  margin: 0;
+  color: #21392e;
+  font-size: 1.3rem;
+  letter-spacing: -0.025em;
+}
+
+.sectionHeading p {
+  color: #718078;
+  font-size: 0.88rem;
+}
+
+.countBadge {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  padding: 0.35rem 0.65rem;
+  border-radius: 2rem;
+  background: #edf4ef;
+  color: #41604e;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.slotGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.slotCard,
+.reportCard {
+  padding: 1.25rem;
+  border: 1px solid #e1e9e3;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 0.35rem 1.3rem rgb(29 57 43 / 3%);
+}
+
+.slotHeader {
+  align-items: flex-start;
+  margin-bottom: 1rem;
+}
+
+.slotHeader h3,
+.reportHeader h3 {
+  margin: 0;
+  color: #2b4337;
+  font-size: 0.98rem;
+}
+
+.readingValue {
+  margin: 0.65rem 0 0;
+  color: #1b6348;
+  font-size: 1.8rem;
+  font-weight: 750;
+  letter-spacing: -0.04em;
+}
+
+.readingValue span {
+  color: #718078;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.noReading {
+  margin: 0.65rem 0 0;
+  color: #829087;
+  font-size: 0.9rem;
+}
+
+.slotDot,
+.slotDotFilled {
+  width: 0.65rem;
+  height: 0.65rem;
+  margin-top: 0.2rem;
+  border: 2px solid #c6d3ca;
+  border-radius: 50%;
+}
+
+.slotDotFilled {
+  border-color: #60a987;
+  background: #60a987;
+}
+
+.slotActions,
+.formActions {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.inlineForm {
+  margin-top: 1.2rem;
+  gap: 0.6rem;
+}
+
+.inlineForm label {
+  font-size: 0.8rem;
+}
+
+.formActions {
+  margin-top: 0.25rem;
+}
+
+.formActions .primaryButton {
+  flex: 1;
+}
+
+.reportGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.reportHeader {
+  align-items: flex-start;
+  margin-bottom: 1.25rem;
+}
+
+.reportHeader p {
+  margin: 0.35rem 0 0;
+  color: #718078;
+  font-size: 0.82rem;
+}
+
+.reportHeader .countBadge {
+  font-size: 0.7rem;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem 0.5rem;
+  margin: 0;
+}
+
+.metrics div:last-child {
+  grid-column: 1 / -1;
+}
+
+.metrics dt {
+  color: #78867e;
+  font-size: 0.75rem;
+}
+
+.metrics dd {
+  margin: 0.25rem 0 0;
+  color: #234b39;
+  font-size: 1.15rem;
+  font-weight: 750;
+}
+
+.metrics dd span {
+  color: #78867e;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.emptyState,
+.loading {
+  color: #718078;
+  font-size: 0.9rem;
+}
+
+.dailyList {
+  display: grid;
+  gap: 0.55rem;
+  margin: 1.25rem 0 0;
+  padding: 1rem 0 0;
+  border-top: 1px solid #e8eee9;
+  list-style: none;
+}
+
+.dailyList li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: #627269;
+  font-size: 0.78rem;
+}
+
+.dailyList strong {
+  color: #315a45;
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .content {
+    padding-top: 1.75rem;
+  }
+
+  .reportGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 540px) {
+  .authCard {
+    padding: 1.6rem;
+  }
+
+  .topBar {
+    padding: 0 1rem;
+  }
+
+  .welcome {
+    display: none;
+  }
+
+  .content {
+    width: min(100% - 1.25rem, 72rem);
+  }
+
+  .pageHeading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .datePicker {
+    width: 100%;
+  }
+
+  .slotGrid {
+    grid-template-columns: 1fr;
+  }
+}

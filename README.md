@@ -12,6 +12,14 @@ npm run db:generate --workspace=@org/api
 npm run db:migrate --workspace=@org/api
 ```
 
+To create a demo account and sample readings, set `SEED_USER_NAME`, `SEED_USER_EMAIL`, and `SEED_USER_PASSWORD` in `api/.env`, then run:
+
+```sh
+npm run db:seed --workspace=@org/api
+```
+
+The seed password must be at least 8 characters and no more than 72 UTF-8 bytes. The seed command is safe to rerun: it updates the demo account and upserts its sample readings.
+
 ## Run the projects
 
 ```sh
@@ -27,4 +35,13 @@ Reading and report dates use `YYYY-MM-DD` calendar dates. The API stores date-on
 
 ```sh
 npx nx run-many -t build typecheck
+```
+
+## Tests
+
+Run the backend validation tests and frontend component tests independently:
+
+```sh
+npm run test:api
+npm run test:frontend
 ```
