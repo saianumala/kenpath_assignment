@@ -33,6 +33,7 @@ COPY --from=build /workspace/api/package.json ./api/package.json
 COPY --from=build /workspace/frontend/package.json ./frontend/package.json
 COPY --from=build /workspace/api/dist ./api/dist
 COPY --from=build /workspace/api/prisma ./api/prisma
+COPY --from=build /workspace/api/src/generated/prisma ./api/src/generated/prisma
 COPY --from=build /workspace/api/prisma.config.ts ./api/prisma.config.ts
 COPY --from=build /workspace/node_modules ./node_modules
 

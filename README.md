@@ -36,6 +36,12 @@ docker compose up --build
 
 Open `http://localhost:4200`. The API is also available at `http://localhost:3000`. PostgreSQL and Redis data are stored in named volumes. The default PostgreSQL credentials are for local development; override `POSTGRES_USER`, `POSTGRES_PASSWORD`, and `POSTGRES_DB` in a root `.env` file for custom values. Host ports can also be changed there with `POSTGRES_HOST_PORT`, `API_HOST_PORT`, and `FRONTEND_HOST_PORT`. If changing the frontend port, set `CORS_ORIGIN` to its origin; if changing the API port, set `VITE_API_BASE_URL` to the API's browser-accessible URL and rebuild the frontend image.
 
+To populate the Compose database with the demo user and sample readings, set `SEED_USER_NAME`, `SEED_USER_EMAIL`, and `SEED_USER_PASSWORD` in `api/.env`, then run:
+
+```sh
+docker compose exec api npm run db:seed --workspace=@org/api
+```
+
 ## Run the projects
 
 ```sh
