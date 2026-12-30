@@ -46,5 +46,5 @@ Thumbs.db
 .nx/migrate-runs
 vite.config.*.timestamp*
 
-
 .env
+api/src/generated/prisma/

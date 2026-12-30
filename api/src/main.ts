@@ -1,35 +1,43 @@
 #!/usr/bin/env node
 // @nx-target-name: serve
-import express from 'express';
+import { app } from './app.ts';
+import { config } from './config.ts';
+import { prisma } from './db.ts';
 
 const host = process.env.HOST ?? 'localhost';
-const port = process.env.PORT ? Number(process.env.PORT) : 3000;
 
-const app = express();
+async function start(): Promise<void> {
+  await prisma.$connect();
 
-app.get('/', (req, res) => {
-  res.send({ message: 'Hello API' });
-});
-
-const server = app.listen(port, host, async (error?: Error) => {
-  if (error) {
-    throw error;
-  }
-  console.log(`[ ready ] http://${host}:${port}`);
-  // Set when Nx waits for this server to be ready
-  if (process.env.NX_READY_SIGNAL_SOCKET) {
-    try {
-      // Function keeps TypeScript and bundlers from rewriting or bundling the import
-      const load = new Function('s', 'return import(s)') as (
-        s: string,
-      ) => Promise<{ emitReadySignal(server: unknown): boolean }>;
-      (await load('@nx/js/ready-signal')).emitReadySignal(server);
-    } catch {
-      // @nx/js isn't installed
+  const server = app.listen(config.port, host, async (error?: Error) => {
+    if (error) {
+      throw error;
     }
-  }
-});
+    console.log(`[ ready ] http://${host}:${config.port}`);
+    if (process.env.NX_READY_SIGNAL_SOCKET) {
+      try {
+        const load = new Function('s', 'return import(s)') as (
+          s: string,
+        ) => Promise<{ emitReadySignal(server: unknown): boolean }>;
+        (await load('@nx/js/ready-signal')).emitReadySignal(server);
+      } catch {
+        // Nx readiness signaling is optional outside an Nx task.
+      }
+    }
+  });
 
-process.on('SIGTERM', () => {
-  server.close(() => process.exit(0));
+  const shutdown = (): void => {
+    server.close(() => {
+      void prisma.$disconnect().then(() => process.exit(0));
+    });
+  };
+
+  process.on('SIGINT', shutdown);
+  process.on('SIGTERM', shutdown);
+}
+
+start().catch(async (error: unknown) => {
+  console.error('Failed to start API', error);
+  await prisma.$disconnect();
+  process.exitCode = 1;
 });

@@ -1,0 +1,42 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ReadingSlot {
+  fasting
+  after_breakfast
+  after_lunch
+  after_dinner
+}
+
+model User {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  createdAt    DateTime @default(now()) @db.Timestamptz(6) @map("created_at")
+  readings     Reading[]
+
+  @@map("users")
+}
+
+model Reading {
+  id        String      @id @default(uuid())
+  userId    String      @map("user_id")
+  date      DateTime    @db.Date
+  slot      ReadingSlot
+  value     Int
+  createdAt DateTime    @default(now()) @db.Timestamptz(6) @map("created_at")
+  updatedAt DateTime    @default(now()) @updatedAt @db.Timestamptz(6) @map("updated_at")
+  user      User        @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@unique([userId, date, slot])
+  @@map("readings")
+}
