@@ -310,12 +310,28 @@
 }
 
 .slotCard,
-.reportCard {
+.reportCard,
+.trendCard {
   padding: 1.25rem;
   border: 1px solid #e1e9e3;
   border-radius: 1rem;
   background: #fff;
   box-shadow: 0 0.35rem 1.3rem rgb(29 57 43 / 3%);
+}
+
+.trendCard {
+  margin-bottom: 1rem;
+}
+
+.trendUnit {
+  color: #718078;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.trendChart {
+  width: 100%;
+  height: 17rem;
 }
 
 .slotHeader {

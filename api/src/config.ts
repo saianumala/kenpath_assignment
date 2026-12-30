@@ -16,6 +16,7 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
 export const config = {
   port,
   databaseUrl: requiredEnv('DATABASE_URL'),
+  redisUrl: requiredEnv('REDIS_URL'),
   jwtSecret: requiredEnv('JWT_SECRET'),
   isProduction: process.env.NODE_ENV === 'production',
 };

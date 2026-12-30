@@ -18,6 +18,7 @@ import type {
 } from '../services/api-client';
 import { ReportCard } from '../components/report-card';
 import { ReadingSlotCard } from '../components/reading-slot-card';
+import { GlucoseTrendChart } from '../components/glucose-trend-chart';
 import {
   dateToLabel,
   getErrorMessage,
@@ -312,30 +313,40 @@ export function DashboardPage({
             </div>
           </div>
           {reports && (
-            <div className={styles.reportGrid}>
-              <ReportCard title="Daily" summary={reports.daily}>
-                {reports.daily.count > 0 && (
-                  <ul
-                    className={styles.dailyList}
-                    aria-label="Daily readings by slot"
-                  >
-                    {reports.daily.readings.map((reading) => {
-                      const slot = readingSlots.find(
-                        (item) => item.id === reading.slot,
-                      );
-                      return (
-                        <li key={reading.id}>
-                          <span>{slot?.label ?? reading.slot}</span>
-                          <strong>{reading.value} mg/dL</strong>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
-              </ReportCard>
-              <ReportCard title="Month to date" summary={reports.monthToDate} />
-              <ReportCard title="Previous month" summary={reports.monthly} />
-            </div>
+            <>
+              <GlucoseTrendChart
+                endDate={reports.monthToDate.endDate}
+                points={reports.monthlyTrend}
+                startDate={reports.monthToDate.startDate}
+              />
+              <div className={styles.reportGrid}>
+                <ReportCard title="Daily" summary={reports.daily}>
+                  {reports.daily.count > 0 && (
+                    <ul
+                      className={styles.dailyList}
+                      aria-label="Daily readings by slot"
+                    >
+                      {reports.daily.readings.map((reading) => {
+                        const slot = readingSlots.find(
+                          (item) => item.id === reading.slot,
+                        );
+                        return (
+                          <li key={reading.id}>
+                            <span>{slot?.label ?? reading.slot}</span>
+                            <strong>{reading.value} mg/dL</strong>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </ReportCard>
+                <ReportCard
+                  title="Month to date"
+                  summary={reports.monthToDate}
+                />
+                <ReportCard title="Previous month" summary={reports.monthly} />
+              </div>
+            </>
           )}
         </section>
       </div>

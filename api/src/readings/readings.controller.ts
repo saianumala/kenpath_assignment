@@ -9,7 +9,7 @@ import {
 } from './readings.service.ts';
 import {
   createReadingSchema,
-  readingDateFilterSchema,
+  listReadingsQuerySchema,
   reportDateSchema,
   updateReadingSchema,
 } from './readings.validation.ts';
@@ -78,15 +78,15 @@ export async function getReadingsHandler(
   const userId = requireUserId(req, res);
   if (!userId) return;
 
-  const parsed = readingDateFilterSchema.safeParse(req.query);
+  const parsed = listReadingsQuerySchema.safeParse(req.query);
   if (!parsed.success) {
     sendValidationError(res, 'Invalid date filter');
     return;
   }
 
   try {
-    const readings = await listReadings(userId, parsed.data.date);
-    res.status(200).json({ readings });
+    const result = await listReadings(userId, parsed.data);
+    res.status(200).json(result);
   } catch (error) {
     next(error);
   }

@@ -38,6 +38,7 @@ function emptyReports(date: string): Reports {
     daily: { ...emptyRange, readings: [] },
     monthToDate: emptyRange,
     monthly: emptyRange,
+    monthlyTrend: [],
   };
 }
 
@@ -64,6 +65,9 @@ describe('DashboardPage', () => {
     await waitFor(() => {
       expect(api.getReports).toHaveBeenCalled();
     });
+    expect(
+      screen.getByText('No readings in this month-to-date period yet.'),
+    ).toBeTruthy();
 
     fireEvent.click(screen.getAllByRole('button', { name: 'Add reading' })[0]);
     fireEvent.change(screen.getByLabelText('Glucose value (mg/dL)'), {
@@ -82,5 +86,26 @@ describe('DashboardPage', () => {
     });
     expect(screen.getByRole('status').textContent).toContain('Reading added.');
     expect(onSessionExpired).not.toHaveBeenCalled();
+  });
+
+  it('renders the month-to-date chart when trend data is available', async () => {
+    api.getReports.mockImplementation(async (date: string) => ({
+      ...emptyReports(date),
+      monthlyTrend: [{ date, average: 123.4, count: 2 }],
+    }));
+
+    render(
+      <DashboardPage
+        onSessionExpired={vi.fn()}
+        onSignedOut={vi.fn()}
+        user={user}
+      />,
+    );
+
+    expect(
+      await screen.findByRole('img', {
+        name: /Daily average glucose trend.*123\.4 mg\/dL from 2 readings/,
+      }),
+    ).toBeTruthy();
   });
 });

@@ -42,9 +42,19 @@ export const updateReadingSchema = z
     'At least one field must be provided',
   );
 
-export const readingDateFilterSchema = z
+const paginationQueryInteger = (maximum: number, fallback: number) =>
+  z
+    .string()
+    .regex(/^[1-9]\d*$/)
+    .transform(Number)
+    .pipe(z.number().int().max(maximum))
+    .default(fallback);
+
+export const listReadingsQuerySchema = z
   .object({
     date: dateOnlySchema.optional(),
+    page: paginationQueryInteger(100_000, 1),
+    limit: paginationQueryInteger(100, 20),
   })
   .strict();
 

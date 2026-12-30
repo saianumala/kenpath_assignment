@@ -4,5 +4,8 @@
   "private": true,
   "scripts": {
     "test": "vitest run --config vite.config.mts"
+  },
+  "dependencies": {
+    "recharts": "^3.11.3"
   }
 }

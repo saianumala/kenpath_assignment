@@ -16,6 +16,13 @@ export interface Reading {
   updatedAt: string;
 }
 
+export interface Pagination {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
+
 export interface ReportSummary {
   startDate: string;
   endDate: string;
@@ -30,6 +37,7 @@ export interface Reports {
   daily: ReportSummary & { readings: Reading[] };
   monthToDate: ReportSummary;
   monthly: ReportSummary;
+  monthlyTrend: { date: string; average: number; count: number }[];
 }
 
 export class ApiError extends Error {
@@ -97,8 +105,15 @@ export async function signOut(): Promise<void> {
 
 export async function getReadings(
   date: string,
-): Promise<{ readings: Reading[] }> {
-  return request(`/readings?date=${encodeURIComponent(date)}`);
+  page = 1,
+  limit = 20,
+): Promise<{ readings: Reading[]; pagination: Pagination }> {
+  const query = new URLSearchParams({
+    date,
+    page: String(page),
+    limit: String(limit),
+  });
+  return request(`/readings?${query}`);
 }
 
 export async function getReports(date: string): Promise<Reports> {

@@ -3,11 +3,13 @@
 import { app } from './app.ts';
 import { config } from './config.ts';
 import { prisma } from './db.ts';
+import { connectRedis, disconnectRedis } from './redis.ts';
 
 const host = process.env.HOST ?? 'localhost';
 
 async function start(): Promise<void> {
   await prisma.$connect();
+  await connectRedis();
 
   const server = app.listen(config.port, host, async (error?: Error) => {
     if (error) {
@@ -28,7 +30,12 @@ async function start(): Promise<void> {
 
   const shutdown = (): void => {
     server.close(() => {
-      void prisma.$disconnect().then(() => process.exit(0));
+      void Promise.all([prisma.$disconnect(), disconnectRedis()])
+        .then(() => process.exit(0))
+        .catch((error: unknown) => {
+          console.error('Failed to shut down API dependencies', error);
+          process.exitCode = 1;
+        });
     });
   };
 
@@ -38,6 +45,6 @@ async function start(): Promise<void> {
 
 start().catch(async (error: unknown) => {
   console.error('Failed to start API', error);
-  await prisma.$disconnect();
+  await Promise.allSettled([prisma.$disconnect(), disconnectRedis()]);
   process.exitCode = 1;
 });

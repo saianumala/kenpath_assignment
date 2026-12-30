@@ -1,6 +1,9 @@
 import { Prisma } from '../generated/prisma/client.ts';
 import { prisma } from '../db.ts';
+import { invalidateReportsCache, redisClient } from '../redis.ts';
 import type { ReadingSlot } from '../generated/prisma/client.ts';
+
+const reportsCacheTtlSeconds = 300;
 
 export class DuplicateReadingError extends Error {
   constructor() {
@@ -27,9 +30,11 @@ export async function createReading(
   value: number,
 ) {
   try {
-    return await prisma.reading.create({
+    const reading = await prisma.reading.create({
       data: { userId, date: dateToDatabaseDate(date), slot, value },
     });
+    await invalidateReportsCache(userId);
+    return reading;
   } catch (error) {
     if (isUniqueConstraintError(error)) {
       throw new DuplicateReadingError();
@@ -38,14 +43,34 @@ export async function createReading(
   }
 }
 
-export async function listReadings(userId: string, date?: string) {
-  return prisma.reading.findMany({
-    where: {
-      userId,
-      ...(date ? { date: dateToDatabaseDate(date) } : {}),
+export async function listReadings(
+  userId: string,
+  options: { date?: string; page: number; limit: number },
+) {
+  const { date, page, limit } = options;
+  const where = {
+    userId,
+    ...(date ? { date: dateToDatabaseDate(date) } : {}),
+  };
+  const [readings, total] = await Promise.all([
+    prisma.reading.findMany({
+      where,
+      orderBy: [{ date: 'asc' }, { slot: 'asc' }],
+      skip: (page - 1) * limit,
+      take: limit,
+    }),
+    prisma.reading.count({ where }),
+  ]);
+
+  return {
+    readings,
+    pagination: {
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit),
     },
-    orderBy: [{ date: 'asc' }, { slot: 'asc' }],
-  });
+  };
 }
 
 export async function updateReading(
@@ -67,6 +92,7 @@ export async function updateReading(
       return null;
     }
 
+    await invalidateReportsCache(userId);
     return prisma.reading.findFirst({ where: { id, userId } });
   } catch (error) {
     if (isUniqueConstraintError(error)) {
@@ -81,6 +107,9 @@ export async function deleteReading(
   id: string,
 ): Promise<boolean> {
   const result = await prisma.reading.deleteMany({ where: { id, userId } });
+  if (result.count > 0) {
+    await invalidateReportsCache(userId);
+  }
   return result.count > 0;
 }
 
@@ -137,24 +166,69 @@ async function aggregateRange(
 }
 
 export async function getReports(userId: string, selectedDate: string) {
+  const cacheVersion =
+    (await redisClient.get(`reports:version:${userId}`)) ?? '0';
+  const cacheKey = `reports:${userId}:${cacheVersion}:${selectedDate}`;
+  const cachedReports = await redisClient.get(cacheKey);
+  if (cachedReports !== null) {
+    return JSON.parse(cachedReports) as Awaited<
+      ReturnType<typeof getReportsFromDatabase>
+    >;
+  }
+
+  const reports = await getReportsFromDatabase(userId, selectedDate);
+  await redisClient.set(cacheKey, JSON.stringify(reports), {
+    EX: reportsCacheTtlSeconds,
+  });
+  return reports;
+}
+
+async function getReportsFromDatabase(userId: string, selectedDate: string) {
   const dailyStart = selectedDate;
   const monthStart = firstOfMonth(selectedDate);
   const previousMonth = previousMonthRange(selectedDate);
 
-  const [daily, monthToDate, monthly, readings] = await Promise.all([
-    aggregateRange(userId, dailyStart, selectedDate),
-    aggregateRange(userId, monthStart, selectedDate),
-    aggregateRange(userId, previousMonth.startDate, previousMonth.endDate),
-    prisma.reading.findMany({
-      where: { userId, date: dateToDatabaseDate(selectedDate) },
-      orderBy: { slot: 'asc' },
-    }),
-  ]);
+  const [daily, monthToDate, monthly, readings, trendReadings] =
+    await Promise.all([
+      aggregateRange(userId, dailyStart, selectedDate),
+      aggregateRange(userId, monthStart, selectedDate),
+      aggregateRange(userId, previousMonth.startDate, previousMonth.endDate),
+      prisma.reading.findMany({
+        where: { userId, date: dateToDatabaseDate(selectedDate) },
+        orderBy: { slot: 'asc' },
+      }),
+      prisma.reading.findMany({
+        where: {
+          userId,
+          date: {
+            gte: dateToDatabaseDate(monthStart),
+            lte: dateToDatabaseDate(selectedDate),
+          },
+        },
+        select: { date: true, value: true },
+        orderBy: [{ date: 'asc' }, { slot: 'asc' }],
+      }),
+    ]);
+  const dailyTotals = new Map<string, { total: number; count: number }>();
+  for (const reading of trendReadings) {
+    const date = reading.date.toISOString().slice(0, 10);
+    const total = dailyTotals.get(date) ?? { total: 0, count: 0 };
+    total.total += reading.value;
+    total.count += 1;
+    dailyTotals.set(date, total);
+  }
+  const monthlyTrend = [...dailyTotals].map(([date, summary]) => ({
+    date,
+    average:
+      Math.round((summary.total / summary.count + Number.EPSILON) * 10) / 10,
+    count: summary.count,
+  }));
 
   return {
     selectedDate,
     daily: { ...daily, readings },
     monthToDate,
     monthly,
+    monthlyTrend,
   };
 }
