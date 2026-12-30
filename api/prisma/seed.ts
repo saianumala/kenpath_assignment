@@ -38,11 +38,30 @@ const sampleValues = [
   [102, 138, 121, 130],
   [98, 146, 125, 132],
 ];
+const previousMonthSampleReadings: {
+  dayOfMonth: number;
+  slot: ReadingSlot;
+  value: number;
+}[] = [
+  { dayOfMonth: 5, slot: 'fasting', value: 106 },
+  { dayOfMonth: 12, slot: 'after_breakfast', value: 139 },
+  { dayOfMonth: 19, slot: 'after_lunch', value: 124 },
+  { dayOfMonth: 26, slot: 'after_dinner', value: 132 },
+];
 
 function dateDaysAgo(daysAgo: number): Date {
   const date = new Date();
   date.setUTCHours(0, 0, 0, 0);
   date.setUTCDate(date.getUTCDate() - daysAgo);
+  return date;
+}
+
+function dateInPreviousMonth(dayOfMonth: number): Date {
+  const date = new Date();
+  date.setUTCHours(0, 0, 0, 0);
+  date.setUTCDate(1);
+  date.setUTCMonth(date.getUTCMonth() - 1);
+  date.setUTCDate(dayOfMonth);
   return date;
 }
 
@@ -80,8 +99,24 @@ async function seed(): Promise<void> {
       }
     }
 
+    for (const reading of previousMonthSampleReadings) {
+      const date = dateInPreviousMonth(reading.dayOfMonth);
+      await prisma.reading.upsert({
+        where: {
+          userId_date_slot: { userId: user.id, date, slot: reading.slot },
+        },
+        create: {
+          userId: user.id,
+          date,
+          slot: reading.slot,
+          value: reading.value,
+        },
+        update: { value: reading.value },
+      });
+    }
+
     console.log(
-      `Seeded demo user and ${sampleValues.length * slots.length} readings.`,
+      `Seeded demo user and ${sampleValues.length * slots.length + previousMonthSampleReadings.length} readings.`,
     );
   } finally {
     await prisma.$disconnect();
